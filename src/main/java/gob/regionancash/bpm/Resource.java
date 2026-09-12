@@ -96,7 +96,6 @@ public class Resource {
         if(number!=null)m.put("number", number);
         if(subject!=null)m.put("subject", subject);
         m.put("data", service.load(from, to, null, m));
-        System.out.println(m);
         return m;
     }
     
