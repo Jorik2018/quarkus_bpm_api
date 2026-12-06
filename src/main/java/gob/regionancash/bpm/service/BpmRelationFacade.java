@@ -10,7 +10,7 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 
-import gob.regionancash.bpm.BpmProcessRunService;
+import gob.regionancash.bpm.service.BpmProcessRunService;
 import gob.regionancash.bpm.model.BpmActivity;
 import gob.regionancash.bpm.model.BpmRelation;
 
