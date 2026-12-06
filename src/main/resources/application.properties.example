@@ -14,7 +14,7 @@ mp.jwt.verify.publickey.location=E://projects/java/publicKey.pem
 
 quarkus.http.body.uploads-directory=C://Windows/TEMP
 
-isobit.upload-dir = D://wildfly/bin/.data
+isobit.upload-dir = 
 quarkus.hibernate-orm.dialect=gob.regionancash.bpm.MySQLCustomDialect
 quarkus.hibernate-orm.packages=org.isobit.directory.model,org.isobit.app.model,gob.regionancash.rh.model,gob.regionancash.pad.model,gob.regionancash.bpm.model,io.quarkus.hibernate.orm.panache
 
