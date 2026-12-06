@@ -14,7 +14,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
-
+import org.isobit.util.XMap;
 import gob.regionancash.bpm.service.BpmProcessRunService;
 import gob.regionancash.bpm.model.BpmProcessRun;
 import gob.regionancash.bpm.model.BpmActivity;
