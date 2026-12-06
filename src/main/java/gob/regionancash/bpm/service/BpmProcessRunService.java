@@ -1,4 +1,4 @@
-package gob.regionancash.bpm;
+package gob.regionancash.bpm.service;
 
 import java.io.File;
 import java.lang.reflect.Field;
@@ -51,7 +51,7 @@ import gob.regionancash.pad.model.Offender;
 
 @Transactional
 @ApplicationScoped
-public class Service {
+public class BpmProcessRunService {
 
 	@Inject
 	UserService userService;

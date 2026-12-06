@@ -18,7 +18,7 @@ import jakarta.ws.rs.core.MediaType;
 
 import gob.regionancash.bpm.model.BpmActivity;
 import gob.regionancash.bpm.model.BpmRelation;
-import gob.regionancash.bpm.services.BpmRelationFacade;
+import gob.regionancash.bpm.service.BpmRelationFacade;
 
 @Path("relation")
 @Consumes(MediaType.APPLICATION_JSON)

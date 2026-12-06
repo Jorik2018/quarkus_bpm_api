@@ -1,4 +1,4 @@
-package gob.regionancash.bpm.services;
+package gob.regionancash.bpm.service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
