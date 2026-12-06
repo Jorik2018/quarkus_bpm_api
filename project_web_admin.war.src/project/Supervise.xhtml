@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:v-for="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-model="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      >
+    <v-form header="#{NODE_TITLE}" action="/admin/project/api/project">
+        <div class="v-form">
+            <label>#{bundle.Description}:</label>
+            <div>{{o.description}}</div>
+            <template v-if="o.cui">
+                <label>#{'Código Unico de Inversión (CUI)'}:</label>
+                <div>{{o.cui}}</div>
+                <v-fieldset legend="MEF">
+                    <ul style="padding: 0px 25px;margin: 8px;">
+                        <li>
+                            <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/repseguim/proyinv09.html?codigo='+o.cui">REPORTE: FASE DE EJECUCIÓN</a>
+                        </li>
+                        <li>
+                            <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/ssi/Inicio.aspx?tipo=2&amp;codigo='+o.cui">SISTEMA DE SEGUIMIENTO DE INVERSIONES (SSI)</a>
+                        </li>
+                    </ul>
+                    <div class="right">
+                        <v-button icon="fa-sync" value="Recuperar Información Ejecución" v-on:click.prevent="sync(o)"/>
+                    </div>
+                </v-fieldset>
+            </template>
+            <label>Avance Físico (%):</label>
+            <input v-model="o.physicalAdvance" max="100" min="0" class="numeric" />
+            <label>Avance Programado (%):</label>
+            <input v-model="o.scheduledAdvance" max="100" min="0" class="numeric" />
+            <label>#{'INFOBRAS PIM'}:</label>
+            <input v-model="o.infobrasPim" class="numeric" />
+            <label>#{'Devengado acumulado'}:</label>
+            <input v-model="o.devengadoAcumulado" class="numeric" />
+            <label>#{bundle.InvestmentSituation}:</label>
+            <v-textarea v-model="o.investmentSituation" maxlength="600" rows="1" />
+        </div>
+        <center>
+            <v-button icon="fa-save" v-on:click.prevent="save" value="#{bundle.Save}"/>
+            <v-button icon="fa-ban" v-on:click.prevent="close" value="#{bundle.Cancel}"/>
+        </center>
+    </v-form>
+    <script>
+        var id = 1 * '#{request.getAttribute("#q")[3]}';
+        _.ui({
+            data: {o: {ext: {infrastructures: []}}},
+            mounted: function () {
+                var me = this;
+                axios.get('/admin/project/api/project/' + id).then(function (r) {
+                    delete r.data.ext;
+                    me.o = r.data;
+                });
+            },
+            methods: {
+                infrastructureAutocompleteInput(v) {
+                    v.action = 1;
+                    this.o.ext.infrastructures.push(v);
+                },
+                sync(e) {
+                    var me = this;
+                    axios.get("https://ofi5.mef.gob.pe/inviertews/Dashboard/traeListaInversionesCODIGO/" + e.cui).then(function (r) {
+                        var o = JSON.parse(JSON.stringify(r.data))[0];
+                        me.o.physicalAdvance = o.AVAN_FISICO;
+                        me.o.investmentSituation = o.ULT_ESTADO_SITUACIONAL;
+                    });
+                }
+            }
+        });
+    </script>
+</html>

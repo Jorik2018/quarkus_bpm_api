@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:v-for="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-model="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      >
+    <v-form header="#{NODE_TITLE}" >
+        <div class="v-form">
+            <v-fieldset legend="Tipo Reporte">
+                <v-radio-group v-model="option">
+                    <v-radio value="0" label="Detallado"/>
+                    <v-radio value="1" label="Resumido"/>   
+                </v-radio-group>
+            </v-fieldset>
+            <v-fieldset legend="Columnas de Agrupamiento" class="v-form">
+
+                <div style="border:1px solid gray;padding:10px;position:relative" v-for="group in groups" v-bind:key="group.label">{{group.label}}
+                    <i v-on:click="group.sort=!group.sort" style="cursor:pointer;margin: 12px;position:absolute;top:0px;right:44px" class="fa fa-lg" v-bind:class="group.sort?'fa-caret-square-down':'fa-caret-square-up'"></i>
+                    <i v-on:click="remove(group)" style="cursor:pointer;margin: 12px;position:absolute;top:0px;right:0px" class="fa fa-lg fa-window-close"></i>
+                </div>
+                <v-select style="margin-top:10px" v-bind:disabled="groups.length==3||items.length==0" styleClass="required" required="true" v-on:input="add">
+                    <option>#{bundle.SelectOneMessage}</option>
+                    <option v-for="item in items" v-bind:key="item.name" v-bind:value="item.name">{{item.label}}</option>
+                </v-select>
+            </v-fieldset>
+            <v-fieldset legend="Formato">
+                <v-radio-group v-model="format">
+                    <v-radio value="pdf" label="PDF"/>
+                    <v-radio value="xls" label="Hoja de Calculo"/>   
+                </v-radio-group>
+            </v-fieldset>
+        </div>
+        <center>
+            <v-button icon="fa-download" v-on:click.prevent="download" value="Descargar Reporte"/>
+            <v-button icon="fa-ban" v-on:click.prevent="close" value="#{bundle.Cancel}"/>
+        </center>
+    </v-form>
+    <script>
+        //--var axios=window.axios;
+        _.ui({
+            //--extends:window._.extends,
+            data: function(){return {option: 0, format: 'pdf', groups: [], items: [
+                    {label: 'AREA PROCESO', name: 'dependency', sort: 0},
+                    {label: 'ACTIVIDAD PROCESO', name: 'activity', sort: 0},
+                    {label: 'CADENA FUNCIONAL', name: 'cadenaFuncional', sort: 0},
+                    {label: 'ESTADO AVANCE', name: 'statusAdvance', sort: 0},
+                    {label: 'ESTADO INVERSION', name: 'estadoInversion', sort: 0},
+                    {label: 'ESTADO PROCESO', name: 'estadoProceso', sort: 0},
+                    {label: 'PROVINCIA', name: 'province', sort: 0},
+                    {label: 'UNIDAD EJECUTORA', name: 'unidadEjecutora', sort: 0}
+            ]}},
+            methods: {
+                remove(g) {
+                    var me = this;
+                    for (var i = 0; me.groups.length > i; i++) {
+                        if (me.groups[i].name == g.name) {
+                            me.items.push(me.groups[i]);
+                            me.items = me.items.sort(function (a, b) {
+                                if (a.name > b.name) {
+                                    return 1;
+                                }
+                                if (b.name > a.name) {
+                                    return -1;
+                                }
+                                // a must be equal to b
+                                return 0;
+                            });
+                            me.groups.splice(i, 1);
+                            break;
+                        }
+                    }
+                },
+                add(v) {
+                    var me = this;
+                    for (var i = 0; me.items.length > i; i++) {
+                        if (me.items[i].name == v) {
+                            me.groups.push(me.items[i]);
+                            me.items.splice(i, 1);
+                            break;
+                        }
+                    }
+                },
+                download() {
+                    var me = this;
+                    var g = [];
+                    for (var i = 0; me.groups.length > i; i++) {
+                        g.push(me.groups[i].name);
+                    }
+                    axios.post('/admin/project/api/project/download',{format:me.format,option:me.option,groups:g.join(',')},{
+                        responseType: 'blob' // important
+                    }).then((response) => {
+                        const url = window.URL.createObjectURL(new Blob([response.data]));
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.setAttribute('download', 'report.pdf');
+                        document.body.appendChild(link);
+                        link.click();
+                    });
+                }
+            }
+        });
+    </script>
+</html>

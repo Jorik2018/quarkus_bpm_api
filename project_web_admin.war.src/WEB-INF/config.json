@@ -1,0 +1,96 @@
+{
+    "url-mapping": {
+        "": {
+            "title": "Seguimiento de Inversiones",
+            "file": "Map",
+            "access-arguments": "ACCESS_PROJECT"
+        },
+        ":id/edit": {
+            "title": "#{bundle.Edit} #{bundle.Project}",
+            "file": "project/Create",
+            "access-arguments": "ACCESS_PROJECT"
+        },
+        "api/project/export": {
+            "title": "Descarga General de Proyectos",
+            "file": "",
+            "access-arguments": "ACCESS_PROJECT"
+        },
+        "relation": {
+            "title": "#{bundle.Process}",
+            "file": "relation/List",
+            "access-arguments": "ACCESS_PROJECT"
+        },
+        "activity": {
+            "title": "#{bundle.Activities}",
+            "file": "activity/List",
+            "access-arguments": "ADMIN_PROCESS"
+        },
+        "relation/create": {
+            "title": "#{bundle.Create} #{bundle.Relation}",
+            "file": "relation/Create",
+            "access-arguments": "ADMIN_PROCESS",
+            "type":1002
+        },
+        "relation/:id/edit": {
+            "title": "#{bundle.Edit} #{bundle.Relation}",
+            "file": "relation/Create",
+            "access-arguments": "ADMIN_PROCESS"
+        },
+        "activity/:id": {
+            "title": "#{bundle.Edit} #{bundle.Activity}",
+            "file": "relation/Activity",
+            "access-arguments": "ADMIN_PROCESS"
+        },
+        "infrastructure": {
+            "title": "#{bundle.Infrastructure}s",
+            "file": "infrastructure/List",
+            "access-arguments": "ADMIN_PROJECT"
+        },
+        "map": {
+            "title": "#{bundle.Map}",
+            "file": "Map",
+            "access-arguments": "ACCESS_PROJECT"
+        },
+        "report": {
+            "title": "#{bundle.Report}",
+            "file": "report/Summary",
+            "access-arguments": true
+        },
+        "project": {
+            "title": "#{bundle.Projects}",
+            "file": "project/List",
+            "access-arguments": "ACCESS_PROJECT"
+        },
+        "project/:id": {
+            "title": "#{bundle.View} #{bundle.Project}",
+            "file": "project/View",
+            "access-arguments": "ACCESS_PROJECT"
+        },
+        "project/create": {
+            "title": "#{bundle.Create} #{bundle.Project}",
+            "file": "project/Create",
+            "access-arguments": "REGISTER_PROJECT",
+            "type":1002
+        },
+        "project/:id/edit": {
+            "title": "#{bundle.Edit} #{bundle.Project}",
+            "file": "project/Create",
+            "access-arguments": "REGISTER_PROJECT"
+        },
+        "project/:id/manage": {
+            "title": "#{bundle.Manage} #{bundle.Project}",
+            "file": "project/Manage",
+            "access-arguments": "REGISTER_PROJECT"
+        },
+        "project/:id/progress": {
+            "title": "#{bundle.Supervise} #{bundle.Project}",
+            "file": "project/Supervise",
+            "access-arguments": "REGISTER_PROJECT"
+        },
+        "search": {
+            "title": "Consulta de Proyectos",
+            "file": "project/List_1",
+            "access-arguments": "ACCESS_PROJECT"
+        }
+    }
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <ui:composition>
+
+        <c:set value="#{infrastructureController.selected}" var="o"/>
+        <p:dialog id="InfrastructureView" modal="true" resizable="false" appendTo="@(body)" header="#{bundle.Infrastructure}">
+            <h:form id="InfrastructureViewForm">
+                <h:panelGroup id="display">
+                    <p:panelGrid columns="1" layout="grid" rendered="#{o != null}">
+                        <h:outputLabel value="#{bundle.Name}:"/>
+                        <h:outputText value="#{o.name}" title="#{bundle.Id}"/>
+                        <h:outputLabel value="#{bundle.District}:"/>
+                        <h:outputText value="#{o.districtId}" title="#{bundle.DistrictId}"/>
+                        <h:outputLabel value="#{bundle.Type}:"/>
+                        <h:outputText value="#{o.infrastructureType.name}"/>
+                        <h:outputLabel value="#{bundle.Address}:"/>
+                        <h:outputText value="#{not empty o.address?o.address:'----'}" title="#{bundle.Address}"/>
+                        <h:outputLabel rendered="#{not empty o.pageId}" value="#{bundle.PageId}:"/>
+                        <h:outputText rendered="#{not empty o.pageId}" value="#{o.pageId}" title="#{bundle.PageId}"/>
+                        <h:outputLabel value="#{bundle.Longitude}:"/>
+                        <h:outputText value="#{o.lng}" title="#{bundle.Lng}"/>
+                        <h:outputLabel value="#{bundle.Latitude}:"/>
+                        <h:outputText value="#{o.lat}" title="#{bundle.Lat}"/>
+                    </p:panelGrid>
+                    <center>
+                        <p:button icon="ui-icon-cancel" value="#{bundle.Cancel}" onclick="return _.c(this)"/>
+                    </center>
+                </h:panelGroup>
+            </h:form>
+        </p:dialog>
+
+    </ui:composition>
+</html>

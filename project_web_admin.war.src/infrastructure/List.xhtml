@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:v-for="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      >
+    <v-form id="ProjectList" header="#{NODE_TITLE}">
+        <c:set value="#{systemController.access('INFRASTRUCTURE_ADMIN')}" var="INFRASTRUCTURE_ADMIN"/>
+        <v-table 
+            v-bind:selectable="true"
+            v-bind:scrollable="true"
+            rowkey="id"
+            v-bind:pagination="10">
+
+            <template v-slot:header="">
+                <v-button rendered="#{INFRASTRUCTURE_ADMIN}" icon="fa-plus" styleClass="on" value="#{bundle.Create}" actionListener="#{viewParam.set('SELECTED',infrastructureController.prepareCreate()).include('/Marker.xhtml').update('MarkerCreate').set('MAP_FORM','/infrastructure/Panel.xhtml').set('MAP_CONTROLLER',infrastructureController).set('UPDATE','InfrastructureList')}" oncomplete="_.o('MarkerCreate',args)"/>
+                <v-button icon="fa-search" value="#{bundle.View}" actionListener="#{viewParam.include('/infrastructure/View.xhtml').update('InfrastructureView')}" oncomplete="_.o('InfrastructureView',args)" />
+                <v-button rendered="#{INFRASTRUCTURE_ADMIN}" icon="fa-penc" value="#{bundle.Edit}" actionListener="#{viewParam.set('SELECTED',infrastructureController.selected).set('',sessionController.pp.put('provinceId',empty infrastructureController.selected.districtId?null:infrastructureController.selected.districtId.substring(0,4))).set('districtId',infrastructureController.selected.districtId).include('/Marker.xhtml').update('MarkerCreate').set('MAP_FORM','/infrastructure/Panel.xhtml').set('UPDATE','InfrastructureList').set('MAP_CONTROLLER',infrastructureController)}" oncomplete="_.o('MarkerCreate',args)" />
+                <v-button rendered="#{INFRASTRUCTURE_ADMIN}" icon="fa-trash"  value="#{bundle.Delete}" actionListener="#{infrastructureController.destroy}" update=":growl,datalist" />
+            </template>
+            <template v-slot="{row}">
+                <td class="center" width="28" >
+                    <f:facet name="header">
+                        <h:outputText value="#"/>
+                    </f:facet>
+                    <h:outputText value="#{riv+1}" title="#{item.id}">
+                        <f:convertNumber pattern="000" />
+                    </h:outputText>
+                </td>
+                <td width="200" filterBy="#{sessionController.pp['province']}">
+                    <f:facet name="filter" >
+                        <inputText value="#{sessionController.pp['province']}" />
+                    </f:facet>
+                    <f:facet name="header">
+                        <h:outputText value="#{bundle.Province}"/>
+                    </f:facet>
+                    <h:outputText value="#{item.ext[3]}"/>
+                </td>
+                <td width="200" filterBy="#{sessionController.pp['district']}">
+                    <f:facet name="filter" >
+                        <inputText value="#{sessionController.pp['district']}" />
+                    </f:facet>
+                    <f:facet name="header">
+                        <h:outputText value="#{bundle.District}"/>
+                    </f:facet>
+                    <h:outputText value="#{item.ext[1]}"/>
+                </td>
+                <td width="300" filterBy="#{sessionController.pp['infrastructure:name']}">
+                    <f:facet name="filter" >
+                        <input value="#{sessionController.pp['infrastructure:name']}" />
+                    </f:facet>
+                    <f:facet name="header">
+                        <h:outputText value="#{bundle.Name}"/>
+                    </f:facet>
+                    <h:outputText value="#{item.name}"/>
+                </td>
+                <td width="200" filterBy="#{sessionController.pp['infrastructureType']}">
+                    <f:facet name="filter" >
+                        <selectCheckboxMenu label="&nbsp;" style="width: 100%" value="#{sessionController.pp['infrastructureType']}" >
+                            <selectItems value="#{infrastructureTypeController.getItems(viewParam.p)}"
+                                           var="t" itemValue="#{t.id}" itemLabel="#{t.name}" />
+                        </selectCheckboxMenu> 
+                    </f:facet>
+                    <f:facet name="header">
+                        <h:outputText value="#{bundle.Type}"/>
+                    </f:facet>
+                    <h:outputText value="#{item.infrastructureType.name}"/>
+                </p:column>
+                <td width="200" filterBy="#{sessionController.pp['address']}">
+                    <f:facet name="filter" >
+                        <inputText value="#{sessionController.pp['address']}" />
+                    </f:facet>
+                    <f:facet name="header">
+                        <h:outputText value="#{bundle.Address}"/>
+                    </f:facet>
+                    <h:outputText value="#{item.address}"/>
+                </td>
+                <td width="200" filterBy="#{sessionController.pp['pageId']}">
+                    <f:facet name="filter" >
+                        <input value="#{sessionController.pp['pageId']}" />
+                    </f:facet>
+                    <f:facet name="header">
+                        <h:outputText value="#{bundle.Page}"/>
+                    </f:facet>
+                    <h:outputText value="#{item.pageId}"/>
+                </td>
+                <td width="300" filterBy="#{sessionController.pp['lng']}" styleClass="center">
+                    <f:facet name="filter" >
+                        <input value="#{sessionController.pp['lng']}" />
+                    </f:facet>
+                    <f:facet name="header">
+                        <h:outputText value="#{bundle.Coordenadas}"/>
+                    </f:facet>
+                    <h:outputText rendered="#{not empty item.lng and not empty item.lat}" value="(#{item.lng},#{item.lat})"/>
+                </p:column>
+            </template>
+        </v-table>
+
+
+    </v-form>
+
+</html>

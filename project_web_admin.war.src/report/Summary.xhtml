@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:v-for="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      >
+    <v-panel id="ProjectList"  header="#{NODE_TITLE}" action="/admin/project">
+    
+        <v-chart style="background-color: white" v-bind:data-func="dataFunc" type="bar">
+
+        </v-chart>
+       
+    </v-panel>
+    
+    
+
+
+
+
+    <script>
+        //--var axios=window.axios;
+        _.ui({
+            data(){
+                return {month:[],monthName:['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'],data:[[],[],[],[],[],[]]};
+            },
+            created(){
+                var me=this,o=me.data;
+                axios.get('/admin/project/api/project/summary').then(function(r){
+                    var d=r.data;
+                    var t=[0,0,0];
+                    for(var i=0;d.length>i;i++){
+                        me.month.push(me.monthName[d[i].month-1]);
+                        o[0].push(d[i].goal);
+                        o[1].push(d[i].programmed);
+                        o[2].push(d[i].executed);
+                        t[0]+=d[i].goal;
+                        o[3].push(0+t[0]);
+                        t[1]+=d[i].programmed;
+                        o[4].push(0+t[1]);
+                        t[2]+=d[i].executed;
+                        o[5].push(0+t[2]);
+                    }
+                });
+            },
+            methods: {
+                dataFunc() {
+                    var me=this;
+                    console.log(me.data[0]);
+                    var barChartData = {
+                        labels: me.month,
+                        datasets: [{
+                                label: 'Devengado Meta',
+                                backgroundColor: '#ffff00',borderColor: 'black',yAxisID: 'y-axis-1',borderWidth:1,
+                                data: me.data[0]
+                            }, {
+                                label: 'Devengado Programado',
+                                backgroundColor: '#00ccff',borderColor: 'black',yAxisID: 'y-axis-1',borderWidth:1,
+                                data: me.data[1]
+                            }, {
+                                label: 'Ejecutado Real',
+                                backgroundColor: '#00ff00',borderColor: 'black',yAxisID: 'y-axis-1',borderWidth:1,
+                                data: me.data[2]
+                            },{
+                                label: 'Acum. Meta',
+                                borderColor: 'orange',backgroundColor: 'orange',yAxisID: 'y-axis-2',
+                                data: me.data[3],type: 'line',fill:false,borderWidth:1,pointStyle:'rect',pointRadius: 6,pointBorderColor: '#000'
+                            },{
+                                label: 'Acum. Programado',
+                                borderColor: 'blue',backgroundColor:'blue',yAxisID: 'y-axis-2',
+                                data: me.data[4],type: 'line',fill:false,borderWidth:1,pointStyle:'rect',pointRadius: 6,pointBorderColor: '#000'
+                            },{
+                                label: 'Acum. Ejecutado Real',
+                                borderColor: '#118811',backgroundColor:'#118811',yAxisID: 'y-axis-2',
+                                data: me.data[5],type: 'line',fill:false,borderWidth:1,pointStyle:'rect',pointRadius: 6,pointBorderColor: '#000'
+                            }]
+                        
+                    };
+                    return {
+
+                        data: barChartData,
+                        options: {
+                            title: {
+                                display: true,
+                                text: 'PROGRAMACIÓN DE GASTO DE INVERSIÓN PÚBLICA DEL GOBIERNO REGIONAL DE ANCASH'
+                            },
+                            tooltips: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            responsive: true,
+                            scales: {
+                                xAxes: [{
+                                       // stacked: true,
+                                    }],
+                                yAxes: [
+                                    {
+							type: 'linear', // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+							display: true,
+							position: 'left',ticks: {max: 70000000},
+							id: 'y-axis-1',
+						}, {
+							type: 'linear', // only linear but allow scale type registration. This allows extensions to exist solely for log scale for instance
+							display: true,
+							position: 'right',ticks: {min:-350000000,stepSize: 50000000,max: 350000000},
+							id: 'y-axis-2'//,
+							/*gridLines: {
+								drawOnChartArea: false
+							}*/
+						}
+                        /*{
+                                        //stacked: true
+                                    }*/]
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</html>

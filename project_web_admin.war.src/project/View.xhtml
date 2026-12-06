@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      >
+    <v-panel header="#{NODE_TITLE}" style="height:100%;display:block">
+        <div class="v-form" style="overflow-y:auto;height: calc(100% - 20px);">
+            <template v-if="o.description">
+                <label>#{bundle.Description}:</label>
+                <div>{{o.description}}</div>
+            </template>
+            <label>#{'Cadena Funcional'}:</label>
+                <div>{{o.cadenaFuncional}}</div>
+            <template v-if="o.ext.currentActivity">
+                <label>#{bundle.Status} Proceso:</label>
+                <div>{{o.ext.currentActivity}}</div>
+            </template>
+            <template v-if="o.ext.currentDependency">
+                <label>#{bundle.Dependency}:</label>
+                <div>{{o.ext.currentDependency}}</div>
+            </template>
+            <template v-if="o.cui">
+                <label>Codigo Unico de Inversión (CUI):</label>
+                <div>{{o.cui}}</div>
+                <v-fieldset legend="MEF" class="v-widget-content-2">
+                    <ul style="padding: 0px 25px;margin: 8px;">
+                        <li>
+                            <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/repseguim/proyinv09.html?codigo='+o.cui">REPORTE: FASE DE EJECUCI&Oacute;N</a>
+                        </li>
+                        <li>
+                            <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/ssi/Inicio.aspx?tipo=2&amp;codigo='+o.cui">SISTEMA DE SEGUIMIENTO DE INVERSIONES (SSI)</a>
+                        </li>
+                        <li>
+                            <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/repseguim/proyinv14.html?codigo='+o.cui">
+                                EJECUCIÓN FISICA: FACTOR PRODUCTIVO Y ACCIÓN</a>
+                        </li>
+                    </ul>
+                </v-fieldset>
+            </template>
+            <template v-if="o.budget">
+                <label>#{'Cadena Funcional'}</label>
+                <div>{{row.cadenaFuncional}}</div>
+            </template>
+            <template v-if="o.budget">
+                <label>#{bundle.Investment}:</label>
+                <div>{{o.budget}}</div>
+            </template>
+            <template v-if="o.pip">
+                <label>Proyecto Inversion Publica:</label>
+                <div>{{o.pip}}</div>
+            </template>
+            <template v-if="o.snip">
+                <label>SNIP:</label>
+                <div>{{o.snip}}</div>
+            </template>
+            <template  v-if="o.status">
+                <label>#{bundle.Status}:</label>
+                <div>{{o.status}}</div>
+            </template>
+            <template v-if="o.contratista">
+                <label>#{'Contratista'}</label>
+                <div>{{o.contratista}}</div>
+            </template>
+            <template  v-if="o.responsable">
+                <label>#{'Responsable'}:</label>
+                <div>{{o.responsable}}</div>
+            </template>
+            <template  v-if="o.residente">
+                <label>#{'Residente'}:</label>
+                <div>{{o.residente}}</div>
+            </template>
+            <template  v-if="o.coordinadorObra">
+                <label>#{'Coordinador'}:</label>
+                <div>{{o.coordinadorObra}}</div>
+            </template>
+            <label>#{bundle.InvestmentSituation}:</label>
+            <div>{{o.investmentSituation?o.investmentSituation:'NO DETERMINADO'}}</div>
+            <v-fieldset legend="SISTEMA DE SEGUIMIENTO DE INVERSIÓN">
+                <template v-if="o.physicalAdvance!=null">
+                    <label>Avance Físico:</label>
+                    <div style="color:black;" v-bind:class="{red:(o.scheduledAdvance>o.physicalAdvance),green:!(o.scheduledAdvance>o.physicalAdvance)}">{{o.physicalAdvance|number}} %
+                        <b v-if="o.scheduledAdvance>o.physicalAdvance"> - Atrasado</b>
+                    </div>
+                </template>
+                <template v-if="o.scheduledAdvance!=null">
+                    <label>Avance Programado:</label>
+                    <div>{{o.scheduledAdvance}} %</div>
+                </template>
+                <template v-if="o.infobrasPim!=null">
+                    <label>#{'INFOBRAS PIM'}:</label>
+                    <div>S/. {{o.infobrasPim|number}}</div>
+                </template>
+                <template v-if="o.updatedCost!=null">
+                    <label>#{bundle.CostoTotalActualizado}:</label>
+                    <div>S/. {{o.updatedCost|number}}</div>
+                </template>
+                <template v-if="o.devengadoAcumulado">
+                    <label>#{bundle.DevengadoAcumulado}:</label>
+                    <div>S./ {{o.devengadoAcumulado|number}}</div>
+                </template>
+            </v-fieldset>
+            <v-fieldset v-if="o.pia!=null||o.pim!=null||o.certificacion!=null||o.accrued!=null" legend="CONSULTA AMIGABLE">
+                <template v-if="o.pia!=null">
+                    <label>#{bundle.PIA}:</label>
+                    <div>S/. {{o.pia|number}}</div>
+                </template>
+                <template v-if="o.pim!=null">
+                    <label>#{bundle.PIM}:</label>
+                    <div>S/. {{o.pim|number}}</div>
+                </template>
+                <template v-if="o.certificacion!=null">
+                    <label>#{bundle.Certification}:</label>
+                    <div>{{o.certificacion|number}}</div>
+                </template>
+                <template  v-if="o.accrued!=null">
+                    <label>#{bundle.Accrued}:</label>
+                    <div>S/. {{o.accrued|number}}</div>
+                </template>
+            </v-fieldset>
+            
+            <v-fieldset v-if="o.ext.members" legend="#{bundle.Member}s">
+                <v-table v-bind:value="o.ext.members" >
+                    <template v-slot:default="{row}">
+                        <td label="DNI" class="center" width="100" >{{row[0].peopleId}}</td>
+                        <td label="Nombre Completo" >{{row[1]}}</td>
+                        <td label="Cargo" >{{row[2].name}}</td>
+                    </template>
+                </v-table>
+            </v-fieldset>
+            <v-fieldset v-if="o.ext.avances" legend="Avances">
+                <table class="v-table" width="100%">
+                    <thead>
+                    <tr>
+                        <th>Periodo</th><th>PIM ACUMULADO</th><th>DEVENGADO ACUMULADO</th>
+                    </tr></thead>
+                    <tbody>
+                       
+                    <tr v-for="r in o.ext.avances" v-bind:key="r.Periodo" v-bind:class="r.AvFisAcumProg>r.AvFisAcumReal?'red':''">
+                        <td class="center">
+                            {{r.period}}
+                        </td>
+                        <td class="right">
+                            {{r.MTO_ACUM_PIM}}
+                            <div>({{r.AvFisAcumProg}} %)</div>
+                        </td>
+                        <td class="right">
+                            {{r.MTO_ACUM_DEVEN}}
+                            <div>({{r.MTO_ACUM_DEVEN_PORC|number}} %)</div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <v-chart type="line" v-bind:data-func="chartDataFunc" 
+                         style="background-color: white;height:300px;margin-top: 10px;"/>
+            </v-fieldset>
+            <v-fieldset v-if="o.ext.infrastructures" legend="#{bundle.Infrastructure}s">
+                <v-table v-bind:value="o.ext.infrastructures" >
+                    <template v-slot:default="{row}">
+                        <td class="center" label="Tipo" width="100">{{row.infrastructureType.name}}</td>
+                        <td label="Denominación" >
+                            <span v-if="!containsId(row.infrastructureType.id)||!row.code">
+                                {{row.name}}
+                            </span>
+                            <a v-if="row.code&amp;&amp;row.infrastructureType.id==1" v-bind:href="'http://app20.susalud.gob.pe:8080/registro-renipress-webapp/ipress.htm?action=mostrarVer&amp;idipress='+padStart(row.code,8, '0')" target="_new">{{row.name}}</a>
+                            <a v-if="row.code&amp;&amp;row.infrastructureType.id==10" v-bind:href="'http://escale.minedu.gob.pe/PadronWeb/info/ce?cod_mod='+padStart(row.code,7, '0')+'&amp;anexo=0'" target="_new">{{row.name}}</a>
+
+                        </td>
+                    </template>
+                </v-table>
+                <v-map style="height:300px;margin-top: 10px;" ref="map" v-on:build="mapBuild" ></v-map>
+                <div class="right">
+                    <a target="_project_map" style="margin-top:10px;background-color: #e6f3ff;border-radius: 5px;
+                       padding: 2px 8px;font-weight: bold;text-decoration: none;display: inline-block;
+                       border: 1px solid #0f62ac;" v-on:click="go" href="/admin/project/map" >VER MAPA DE INVERSIONES ></a>
+                </div>
+            </v-fieldset>
+            <v-fieldset v-if="o.ext.galleryList" legend="Galeria de Imagenes">
+                <div v-for="(f,i) in o.ext.galleryList" v-bind:key="i" style="height:40px;display:inline-block;width:30%">
+                    <img onerror="this.src='/fs/images/IMAGE.png'" style="border: 1px solid gray;
+                         width: calc(100% - 2px);" width="100%" v-bind:src="'/fs/'+(f.tempFile?('temp/'+f.tempFile):f.file.filepath)"/>
+                    <div style=" margin-bottom: 10px">{{teaser(f.description,45)}}</div>
+                </div>
+            </v-fieldset>
+            <v-fieldset v-if="o.ext.details" legend="Ruta del Proceso">
+                <v-table v-bind:value="o.ext.details" >
+                    <template v-slot:default="{row}">
+                        {{row}}
+                        <!--td class="center" label="Fecha" width="80">{{row[0].insertDate|date}}</td>
+                        <td v-bind:title="row[0].activityId" label="Actividad">
+                            {{row[1]}}
+                            <div v-for="(item,i) in row[4]" v-bind:key="i"><label>{{item}}</label></div>
+                        </td>
+                        <td label="Dependencia">{{row[3]}} <div class="bold">{{row[5]}}</div></td> 
+                        <td class="center" label="Atención" width="80">{{row[0].attentionDate|date}}</td>
+                        <td label="Usuario">{{row[2]}}</td-->
+                    </template>
+                </v-table>
+            </v-fieldset>
+        </div>
+    </v-panel>
+    <script>
+        _.ui({
+            props: ['id'],
+            data(){ return{avances: null, o: {ext: {avances: [], infrastructures: []}}}},
+            mounted() {
+                var me = this,id=me.id;
+                if(!id)
+                id=me.id?me.id:0;
+                axios.get('/admin/project/api/project/' + (id ? id : 'prepare')).then(function (r) {
+                    me.o = r.data;
+                    if (!me.o.ext)me.o.ext = {};
+                    if (me.o.snip) {
+                        axios.post("/api/project/traeInformF12B_CU",{id:me.o.cui}).then(function (r) {
+                            var d = r.data;
+                            if (d) {
+                                d = d[0].listaDEV;//;
+                                if (Array.isArray(d)) {
+                                    var a=0,b=0;
+                                    d.forEach((e,i) => {
+                                        e.period=e.NUM_ANIO;
+                                        e.MTO_ACUM_PIM=(a+=e.MTO_PIM);
+                                        e.MTO_ACUM_DEVEN=(b+=e.MTO_DEVEN);
+                                        e.MTO_ACUM_DEVEN_PORC=100*e.MTO_ACUM_DEVEN/me.o.updatedCost;
+                                    });
+                                    me.o.ext.avances = d;
+                                    me.avances = d;
+                                    me.$forceUpdate();
+                                }
+                            }
+                        });
+                    }
+                    //resize();
+                });
+            },
+            methods: {
+                mapBuild(){
+                    var me=this;
+            
+                    var inf=me.o.ext.infrastructures;
+                    
+                    if(0>me.o.lon){
+                        console.log(me.o.lng+','+me.o.lat);
+                            me.$refs.map.addFeature({
+                                lng: me.o.lon,
+                                lat: me.o.lat
+                            });
+                        }
+                        console.log(inf);
+                    for(var i=0;inf.length>i;i++)
+                        if(0>inf[i].lat){
+                            me.$refs.map.addFeature({
+                                lng: inf[i].lon,
+                                lat: inf[i].lat
+                            });
+                        }
+                    var map=me.$refs.map.map;
+                    if(map.getLayers().item(1).getSource().getFeatures().length)
+                    map.getView().fit(map.getLayers().item(1).getSource().getExtent(), map.getSize());
+                    if(map.getView().getZoom()>13)
+                    map.getView().setZoom(13);
+                },
+                teaser(v, m) {
+                    if (v &amp;&amp; v.length > m){
+                        v = v.substring(0, m) + '...';
+                    }
+                    return v;
+                },
+                padStart(o, n, s) {
+                    if (!o)
+                        o = '0';
+                    return o.padStart(n, s);
+                },
+                containsId(id) {
+                    return [1, 10].indexOf(id) > -1;
+                },
+                chartDataFunc(){
+                    var labels=[];
+                    var data=[[],[]];
+                    var items=this.o.ext.avances;
+                    for(var i=0;items.length>i;i++){
+                        console.log(items[i]);
+                        labels.push(items[i].period);
+                        data[0].push(items[i].MTO_ACUM_PIM);
+                        data[1].push(items[i].MTO_ACUM_DEVEN);
+                    }
+                    console.log(labels);
+                    return {
+                        data:{
+                            labels:labels,
+                            datasets:[
+                                {label:'Programado',data:data[0],borderColor: "rgba(0,0,250,1)",fill:false},
+                                {label:'Ejecutado',data:data[1],borderColor: "rgba(250,0,0,1)",fill:false}
+                            ]
+                        },
+                        options: {
+                            tooltips: {
+                                mode: 'label',
+                            },
+                            hover: {
+                                mode: 'nearest',
+                                intersect: true
+                            },
+                            scales: {
+                                xAxes: [{
+                                    display: true,
+                                    scaleLabel: {
+                                        display: true,
+                                        labelString: 'Periodo'
+                                    }
+                                }],
+                                yAxes: [{
+                                    display: true,
+                                    scaleLabel: {
+                                        display: true,
+                                        labelString: 'Valor (%)'
+                                    }
+                                }]
+                            }
+                        }
+                    };
+                }
+            }
+        });
+    </script>
+    <style>
+        .v-widget-content-2 a {
+            color: yellow;
+        }
+    </style>
+</html>

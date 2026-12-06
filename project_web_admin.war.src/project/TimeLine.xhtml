@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+    <link rel="stylesheet" type="text/css" href="/cdn/css/bulma.css"/>
+    <link rel="stylesheet" type="text/css" href="/cdn/css/ionicons.css"/>
+    <link rel="stylesheet" type="text/css" href="/cdn/css/tema.css"/>
+    <link rel="stylesheet" type="text/css" href="/cdn/css/timeline-horizontal.css"/>
+    <script src="/cdn/vue.js"></script>
+    <script src="/cdn/vuex.js?v=42"></script>
+    <c:set value='#{projectController.load(request.getAttribute("#q")[3])}' var="o" />
+    <x-form id="ProjectList" class="hero-bg" header="#{bundle.Project}s">
+        SESSION_ID=#{request.getSession().getId()}
+        <div class="hero-bg">
+            <div class="card card-transparency timeline-card">
+                <div class="card-table">
+                    <ul class="timeline timeline-horizontal">
+                        <li class="timeline-item">
+                            <div class="timeline-badge success"><i class="ion-android-radio-button-on"></i></div>
+                        </li>
+                        <ui:repeat var="vis" value="#{o.ext.details}">
+                            <li class="timeline-item">
+                                <div title="#{visorControlador.tipoActividad}" class="timeline-badge tag"><i class="glyphicon glyphicon-check"></i>A#{vis[0].activityId}</div>
+                                <div class="timeline-panel">
+                                    <div class="timeline-heading timeline-content">
+                                        <h2 style="margin-bottom:30px"><span>#{vis[1]}</span></h2>
+                                        <h2><span><div>#{vis[2]}</div><b>#{vis[3]}</b></span></h2>
+                                    </div>
+                                    <div class="timeline-body">
+                                        <span class="tag is-light"><a><i class="ion-android-attach"></i> Archivo adjunto</a></span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ui:repeat>                                  
+                        <li class="timeline-item">
+                            <div class="timeline-badge danger"><i class="ion-android-radio-button-on"></i></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </x-form>
+    <script>
+        _.ui({});
+    </script>
+</html>

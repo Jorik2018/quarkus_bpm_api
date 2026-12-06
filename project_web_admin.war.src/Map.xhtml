@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+    <v-panel id="project-panel-map" header="#{NODE_TITLE}" style="height:100%;display:block">
+        <v-map style="height:100%" v-on:zoom="zoom">
+            <v-layer-control ref="layerControl" v-on:select="provinceLayerOnSelect"></v-layer-control>
+            <v-project-layer-control></v-project-layer-control>
+            <v-overlay ref="overlay" v-bind:header="o.order?o.order.description:''" 
+                       v-model="o.order" 
+                       v-bind:src="'/admin/project/api/project/'+o.id" >
+                <template v-if="o.order">
+                    <label>#{bundle.CUI}:</label>
+                    <div>{{o.order.cui}}</div>
+                    <label>#{'Cadena Funcional'}:</label>
+                    <div>{{o.order.cadenaFuncional}}</div>
+                    <template v-if="o.order.ext.currentActivity">
+                        <label>#{bundle.Status} Proceso:</label>
+                        <div>{{o.order.ext.currentActivity}}</div>
+                    </template>
+                    <template v-if="o.order.ext.currentDependency">
+                        <label>#{bundle.Dependency}:</label>
+                        <div>{{o.order.ext.currentDependency}}</div>
+                    </template>
+
+                    <label>#{'Avance Programado'}:</label>
+                    <div>{{o.order.scheduledAdvance|number}} %</div>
+                    <label>#{'Avance Físico'}:</label>
+                    <div v-bind:class="getColorStatus(o.order)">{{o.order.physicalAdvance|number}} %
+                        <b v-if="o.order.scheduledAdvance>o.order.physicalAdvance"> - Atrasado</b>
+                        <b v-if="o.order.physicalAdvance>=100"> - Completado</b>
+                        <b v-if="o.order.scheduledAdvance==0"> - Sin Iniciar</b>
+                    </div>
+                    <label>#{bundle.InvestmentSituation}:</label>
+                    <div>{{o.order.investmentSituation?o.order.investmentSituation:'NO DEFINIDO'}}</div>
+                    <v-fieldset legend="MEF">
+                        <ul style="padding: 0px 25px;margin: 8px;">
+                            <li>
+                                <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/repseguim/proyinv09.html?codigo='+o.order.cui">REPORTE: FASE DE EJECUCIÓN</a>
+                            </li>
+                            <li>
+                                <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/ssi/Inicio.aspx?tipo=2&amp;codigo='+o.order.cui">SISTEMA DE SEGUIMIENTO DE INVERSIONES (SSI)</a>
+                            </li>
+                        </ul>
+                    </v-fieldset>
+                    <v-fieldset legend="Galeria de Imagenes" v-if="o.order.ext.galleryList">
+                        <div class="v-gallery" >
+                            <div v-for="(f,r) in o.order.ext.galleryList" v-bind:key="r" style="margin-bottom: 10px;">
+                                <img  style="border:1px solid gray;width:calc(100% - 2px)" v-on:click="openGallery" 
+                                      v-bind:src="'/fs/'+f.file.filepath"/>
+                                {{f.description}}</div>
+                        </div>
+                    </v-fieldset>
+                </template>
+                <template v-slot:footer="">
+                    <a target="_blank" v-on:click="go" style="background-color: #b5d0e8;border-radius: 5px;
+                       padding: 2px 8px;font-weight: bold;text-decoration: none;
+                       border: 1px solid #0f62ac;" v-bind:href="'/admin/project/project/'+o.id" >VER MAS ></a>
+                </template>
+            </v-overlay>
+            <v-overlay ref="overlayProvince" 
+                       v-bind:header="o.order?o.order.description:('Proyectos en la Provincia de '+(o.province?o.province.name:''))" 
+                       v-model="o.province" 
+                       v-bind:src="o.id?('/admin/project/api/project/'+o.id):('/admin/project/api/project/province/'+o.provinceId)" >
+                <template v-if="!o.id&amp;&amp;o.province">
+                    <div class="right" style="margin-bottom:10px" v-for="item in [o.province.ext.government]">
+                        <img v-bind:src="'/thumb/120/foto/'+item.id+'.jpg'"/>
+                    </div>
+                    <v-table v-bind:value="o.province.ext.projects">
+                        <template v-slot:default="{row}">
+                            <td label="Descripción">
+                                <a v-on:click.prevent="open2(row.id)">{{row.description}}</a>
+                                <v-footer>
+                                    COFINANCIAMIENTO TOTAL
+                                </v-footer>
+                                <div><b>Cadena Productiva: </b> {{row.cadenaProductiva}}</div>
+                            </td>
+                            <td width="100" class="right" label="Cofinanciamiento">
+                                <v-footer width="100">
+                                    {{total|number}}
+                                </v-footer>
+                                {{row.cofinanciamiento|number}}
+                            </td>
+                        </template>
+                    </v-table>
+                </template>
+                <template v-if="o.order">
+                    <template v-if="o.order.cui">
+                        <label>#{bundle.CUI}:</label>
+                        <div>{{o.order.cui}}</div>
+                    </template>
+                    <label>#{'Cadena Funcional'}:</label>
+                    <div>{{o.order.cadenaFuncional}}</div>
+                    <template v-if="o.order.ext.currentActivity">
+                        <label>#{bundle.Status} Proceso:</label>
+                        <div>{{o.order.ext.currentActivity}}</div>
+                    </template>
+                    <template v-if="o.order.ext.currentDependency">
+                        <label>#{bundle.Dependency}:</label>
+                        <div>{{o.order.ext.currentDependency}}</div>
+                    </template>
+
+                    <label>#{'Avance Programado'}:</label>
+                    <div>{{o.order.scheduledAdvance|number}} %</div>
+                    <label>#{'Avance Físico'}:</label>
+                    <div v-bind:class="getColorStatus(o.order)">{{o.order.physicalAdvance|number}} %
+                        <b v-if="o.order.scheduledAdvance>o.order.physicalAdvance"> - Atrasado</b>
+                        <b v-if="o.order.physicalAdvance>=100"> - Completado</b>
+                        <b v-if="o.order.scheduledAdvance==0"> - Sin Iniciar</b>
+                    </div>
+                    <label>#{bundle.InvestmentSituation}:</label>
+                    <div>{{o.order.investmentSituation?o.order.investmentSituation:'NO DEFINIDO'}}</div>
+                    <v-fieldset legend="MEF">
+                        <ul style="padding: 0px 25px;margin: 8px;">
+                            <li>
+                                <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/repseguim/proyinv09.html?codigo='+o.order.cui">REPORTE: FASE DE EJECUCIÓN</a>
+                            </li>
+                            <li>
+                                <a target="_blank" v-bind:href="'https://ofi5.mef.gob.pe/ssi/Inicio.aspx?tipo=2&amp;codigo='+o.order.cui">SISTEMA DE SEGUIMIENTO DE INVERSIONES (SSI)</a>
+                            </li>
+                        </ul>
+                    </v-fieldset>
+                    <v-fieldset legend="Galeria de Imagenes" v-if="o.order.ext.galleryList">
+                        <div class="v-gallery" >
+                            <div v-for="(f,r) in o.order.ext.galleryList" v-bind:key="r" style="margin-bottom: 10px;">
+                                <img  style="border:1px solid gray;width:calc(100% - 2px)" v-on:click="openGallery" 
+                                      v-bind:src="'/fs/'+f.file.filepath"/>
+                                {{f.description}}</div>
+                        </div>
+                    </v-fieldset>
+                </template>
+            </v-overlay>
+            <v-layer src="/admin/project/api/project/project-infrastructura-position-list" 
+                     v-on:load="layerLoad" name="proyectLayer" v-on:select="proyectLayerOnSelect"></v-layer>
+            <v-map-control v-on:click="$refs.layerControl.setScope(0)" style="top: 62px;left: 0.5em;" class="ic-42 ancash" 
+                           icon="#icon-ancash"></v-map-control> 
+            <v-map-control class="summary">
+                <v-fieldset legend="Proyectos por Estado" >
+                    <div><div class="circle" style="background-color: green"></div>AVANZADOS: {{avanzados}}</div>
+                    <div><div class="circle" style="background-color: red"></div>ATRASADOS: {{atrasados}}</div>
+                    <div><div class="circle" style="background-color: blue"></div>COMPLETADOS: {{completados}}</div>
+                    <div><div class="circle" style="background-color: yellow"></div>SIN INICIAR: {{sininiciar}}</div>
+                    <div><div class="circle" style="border-width:0px"></div>TOTAL: {{avanzados+atrasados+completados+sininiciar}}</div>
+                    <div v-if="nolocalizados" style="color:red">
+                        <div class="circle" style="border-width:0px"></div>SIN GEORREFERENCIACI&Oacute;N: {{nolocalizados}}
+                    </div>
+                </v-fieldset>
+            </v-map-control>
+        </v-map>
+        <div style="position:absolute;display:none">
+            <div id="gallery" style="position: relative">
+                <div v-if="images[page]">
+                    <img style="max-width: calc(100% - 40px); max-height: calc(100% - 100px)" v-bind:src="'/fs/'+images[page].file.filepath"/>  
+                    <div class="center" style="color:white">{{images[page].description}}</div>
+                </div>  
+                <div>prev</div><div>next</div>
+            </div>
+        </div>
+        <symbol id="icon-ancash" viewBox="0 0 31 32">
+            <path d="M15.129 0.784c-0.348 0.174-0.936 0.283-1.306 0.239-0.522-0.044-0.697 0.087-0.936 0.544-0.152 0.327-0.653 0.893-1.132 1.263-0.871 0.675-2.503 3.548-2.264 3.94 0.196 0.327-0.348 1.067-0.784 1.067-0.218 0-0.675 0.152-1.023 0.327-0.327 0.174-0.98 0.457-1.415 0.631-0.718 0.283-0.827 0.435-0.958 1.197-0.087 0.479-0.261 1.001-0.435 1.132-0.327 0.261-0.196 0.762 0.414 1.458 0.348 0.37 0.392 0.544 0.196 0.74-0.152 0.152-0.261 0.37-0.261 0.479 0 0.131 0.109 0.109 0.261-0.044 0.501-0.501 0.893-0.305 0.762 0.392-0.109 0.479-0.044 0.718 0.283 0.936 0.457 0.305 0.893 1.241 1.023 2.112 0.152 1.154 0.305 1.48 1.023 2.438 0.501 0.653 0.718 1.132 0.653 1.437-0.065 0.239 0.087 0.893 0.327 1.459 0.261 0.566 0.457 1.219 0.457 1.437s0.261 0.805 0.61 1.328c0.914 1.459 1.088 1.741 1.546 2.678 1.023 2.090 1.742 2.133 2.046 0.131 0.174-1.067 0.218-1.132 0.762-1.067 0.762 0.087 0.871 0.718 0.239 1.393l-0.479 0.522h0.544c0.74 0 1.241 0.61 1.306 1.589 0.044 0.762 0.087 0.805 0.762 0.805 0.501 0 0.936-0.218 1.459-0.718 0.435-0.37 1.175-1.023 1.654-1.437 0.566-0.457 0.871-0.914 0.871-1.241 0-0.566 0.544-0.98 1.763-1.371 0.74-0.239 0.805-0.327 0.914-1.284 0.087-0.827 0.044-1.067-0.305-1.306-0.239-0.152-0.414-0.544-0.414-0.871s-0.196-1.023-0.435-1.546c-0.544-1.197-0.566-1.175 0.218-2.242 0.37-0.479 0.653-1.067 0.653-1.263 0-0.697 1.11-2.917 1.807-3.657l0.697-0.718-0.522-0.435c-0.283-0.218-0.631-0.414-0.784-0.414-0.131 0-0.435-0.196-0.653-0.435s-0.501-0.435-0.653-0.435c-0.131 0-0.457-0.305-0.718-0.653-0.283-0.37-0.61-0.653-0.784-0.653-0.414 0-1.219-0.936-1.219-1.437 0-0.239-0.239-0.675-0.522-0.936-0.348-0.327-0.588-0.849-0.675-1.546-0.087-0.566-0.327-1.306-0.566-1.654-0.936-1.437-1.437-2.046-2.199-2.699-0.457-0.392-0.827-0.849-0.827-1.067 0-0.697-0.283-0.849-0.98-0.544z"></path>
+        </symbol>
+    </v-panel>
+    <script>
+        //--import VProjectLayerControl from '@/assets/v-project-layer-control.vue'
+        //--import 'ol/ol.css';
+        //--import Feature from 'ol/Feature'
+        //--var ol=window.ol;
+        //--ol.Feature=Feature;
+        //--var _=window._;
+        /*!*/_.loadScript('/admin/project/v-project-layer-control.js', function () {
+        _.ui({
+        /*!*/el: '#project-panel-map',
+                //--extends:window._.extends,
+                //--components:{VProjectLayerControl},
+                data:function(){return {tmp:{}, images: [], page: 0, 
+                        o: {order: null, province:null,provinceId:null, id: null}, atrasados: 0, avanzados: 0,
+                        sininiciar:0, completados:0, nolocalizados:0}},
+                computed:{
+                    total(){
+                        var t=0,me=this,i;
+                        if(me.o.province){
+                            var p=me.o.province;
+                            if(p.ext.projects){
+                                p=p.ext.projects;
+                                for(i=0;p.length>i;i++){
+                                    t+=p[i].cofinanciamiento;
+                                }
+                            }
+                        }
+                        return t;
+                    }
+                },
+                methods: {
+                    open2(id){
+                        var me=this;me.o.id=id;
+                        setTimeout(function(){
+                            me.$refs.overlay.load();
+                        }, 200);
+                    },
+                    provinceLayerOnSelect(evt){
+                        var me = this;
+                        var f = evt.feature;
+                        if (f.values_){
+                            this.o.provinceId = f.getId().substring();
+                            setTimeout(function(){
+                                me.$refs.overlayProvince.open(evt);
+                            }, 200);
+                        }
+                    },
+                    proyectLayerOnSelect(evt) {
+                        var me = this;
+                        var f = evt.feature;
+                        if (f.values_)this.o.id = f.values_.data[5];
+                        var view = evt.map.getView();
+                        view.animate({
+                            center: f.getGeometry().getCoordinates(),
+                            zoom: 17 > view.getZoom() ? 17 : view.getZoom(),
+                            duration: 500
+                        }, function () {
+                            me.$refs.overlay.open(evt);
+                        });
+                    },
+                getColorStatus(o){
+                return  o.physicalAdvance >= 100?'blue':
+                        o.physicalAdvance &amp;&amp; o.physicalAdvance >= o.scheduledAdvance ? 'green' :
+                        (0 >= o.scheduledAdvance?'yellow':'red')
+                },
+                        padStart(o, n, s) {
+                if (!o)
+                        o = '0';
+                return o.padStart(n, s);
+                },
+                        containsId(id) {
+                return [1, 10].indexOf(id) > - 1;
+                },
+                        zoom() {
+                //this.$refs.overlay.close();
+                },
+                        openGallery() {
+                _.gallery.images = this.o.order.ext.galleryList;
+                _.mask(document.querySelector('#gallery'), {backgroundColor: 'rgba(0,0,0,0.95)'});
+                },
+                layerLoad(o){
+                    var me = this;
+                    var data = o.data;
+                    var style = function (f) {
+                        return new ol.style.Style({
+                            image: new ol.style.Circle({
+                                radius: 8,
+                                stroke: new ol.style.Stroke({
+                                    color: '#8a0000',
+                                    width: 2
+                                }),
+                                fill: new ol.style.Fill({
+                                    color: f.values_.data[8] === 100?'blue':
+                                    f.values_.data[8] > 0 &amp;&amp; f.values_.data[8] >= f.values_.data[7] ? 'green' :
+                                    (0 >= f.values_.data[7]?'yellow':'red')
+                                })
+                            })
+                        })
+                    };
+                    me.atrasados = 0;
+                    me.completados = 0;
+                    me.nolocalizados = 0;
+                    me.sininiciar = 0;
+                    me.avanzados = 0;
+                    var tmp = {};
+                    for (var i = 0; data.length > i; i++) {
+                    var d = data[i];
+                    var j = !tmp[d[5]]?1:0;
+                    if (j){
+                    if (d[8] === 100){
+                        me.completados++;
+                    } else if (d[8] > 0 &amp;&amp; d[8] >= d[7]){
+                        me.avanzados++;
+                    } else if (0 >= d[7]){
+                        me.sininiciar++;
+                    } else{
+                        me.atrasados++;
+                    }
+                    tmp[d[5]] = 1;
+                    }
+                    if (0 > parseFloat(d[1])) {
+                    var f = new ol.Feature({
+                    geometry: new ol.geom.Point(ol.proj.fromLonLat([parseFloat(d[1]), parseFloat(d[2])])),
+                            data: d
+                    });
+                    f.setStyle(style);
+                    o.features.push(f);
+                    } else if (j){
+                    me.nolocalizados++;
+                    }
+                    }
+                }
+                }
+        /*!*/});
+        });
+    </script>
+    <style>
+        .ancash i{
+            background-image: url(/cdn/images/ancash.png);
+            
+        }
+        .summary{
+            bottom: 8px;left: 0.5em;background-color: transparent;color:black;
+        }
+        .summary > fieldset{
+            background-color: white;
+        }
+        .x-tooltip{
+            border:1px solid gray;
+            border-radius: 5px;
+            padding: 1px 3px;
+        }
+        .circle{
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border:1px solid gray;
+            margin-right: 5px;
+        }
+        .container{
+            position: relative;
+            padding-top: 25%;
+            float-: left;
+            display: inline-block;
+            margin-right: -4px;
+            border:1px solid gray;
+            width: calc(33.33% - 2px);
+            margin:0px !important;
+            word-spacing: -1;
+        }
+        .text{
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            text-align: center;
+            overflow-y: hidden;
+            color: white;
+            opacity: 0.7;
+        }
+        .container .text{
+            -webkit-transition: opacity 0.2s ease-in-out;
+            -moz-transition: opacity 0.2s ease-in-out;
+            -o-transition: opacity 0.2s ease-in-out;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .blue{
+            background-color: #bbddff;
+        }
+        .container:hover .text {
+            opacity: 1;
+        }
+        @media(max-width:700px){
+            .as1{
+                width: calc(100% - 2px) !important;
+                float: left !important;
+                height: calc(100% - 2px) !important;
+            }
+            .as2{
+                width: calc(100% - 2px) !important;
+
+                float: right !important;
+                height: auto !important;
+            }
+            .container{
+                width: calc(50% - 2px) !important;
+                padding-top: 45%;
+            }
+            .ic-42{
+                top:76px !important;
+            }
+        }
+        #center {
+            top: 12px;
+            right: 40px;
+            width: 200px;
+            height: 16px;
+            border: 1px solid graytext;
+            z-index: 10000;
+            position: absolute;
+        }
+        .tumb{
+            width: 33.333%;
+            display:  inline-block;
+            cursor: pointer;
+        }
+
+        .x-list{
+            border: 1px solid #e6e6e6;
+            padding: 3px;
+            background-color: #ffffff;
+            cursor: pointer;
+        }
+        .x-list:nth-child(odd){
+            background-color:#f5f5f5;
+        }
+        .x-list:hover{
+            background-color: #e6e6e6;
+        }
+
+        .ui-selectlistbox-listcontainer{
+            height: auto !important;
+        }
+        .ui-button {
+            margin-right: 0px !important;
+        }
+        .ui-selectonelistbox{
+            padding: 0px;
+        }
+        [data-type='tourist']{
+            border: 1px #2f6126 solid !important;
+            background-color: #afffaf;
+        }
+        .x-dlg-header{
+            border-radius: 4px 4px 0px 0px;
+            background-color:#0f62ac;color:white;padding: 10px;
+        }
+        .x-dlg-body{
+            border: 1px solid #a5a5a5;
+            border-width: 0px 1px 0px 1px;
+            background-color: white;
+            overflow: auto;
+        }
+        .x-dlg-footer{
+            text-align: right;
+            border: 1px solid #a5a5a5;
+            padding:5px;
+            border-width: 1px 1px 0px 1px;
+            background-color: white;
+        }
+        .x-link{
+            text-decoration:  underline;
+            color: #3399ff;
+            cursor: pointer;
+        }
+        .marker-tooltip{
+            border-width: 0px !important;
+            background-color: transparent ; width: 200px;padding: 0px
+        }
+        .v-gallery > *:last-child{
+            margin-bottom: 0px !important;
+        }
+        .ic-42 svg {
+            stroke: currentColor;
+            fill: currentColor;
+        }
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            stroke-width: 0;
+            stroke: currentColor;
+            fill: currentColor;
+        }
+        .icon-ancash {
+            width: 0.9658203125em;
+        }
+    </style>
+</html>

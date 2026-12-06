@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <ui:composition>
+        <p:outputLabel value="#{bundle.Name}:" for="name" />
+        <p:inputTextarea required="true" id="name" value="#{o.name}" title="#{bundle.Name}" />
+        <p:outputLabel value="#{bundle.Type}:" for="infrastructureType" />
+        <p:selectOneMenu id="infrastructureType" value="#{o.infrastructureType}" class="required" required="true">
+            <f:selectItem itemLabel="#{bundle.SelectOneMessage}" />
+            <f:selectItems value="#{infrastructureTypeController.getItems(viewParam.p)}"
+                           var="t" itemValue="#{t}" itemLabel="#{t.name}" />
+        </p:selectOneMenu> 
+        <p:outputLabel value="#{bundle.Address}:" for="address" />
+        <p:inputTextarea id="address" value="#{o.address}" title="#{bundle.Address}" />
+        <p:outputLabel value="#{bundle.Code}:" for="code" />
+        <p:inputText id="code" value="#{o.code}" title="#{bundle.Code}" />
+        <p:outputLabel value="#{bundle.Latitud}:" for="lat" />
+        <p:inputText id="lat" class="lat" value="#{o.lat}"  />
+        <p:outputLabel value="#{bundle.Longitud}:" for="lng" />
+        <p:inputText id="lng" class="lng" value="#{o.lng}"  />
+       
+    </ui:composition>
+</html>

@@ -1076,7 +1076,7 @@ public class Service {
 		return entity;
 	}
 
-	public Object loadRelation(Integer first, Integer pageSize, Object object, HashMap filters) {
+	public List<BpmRelation> loadRelation(Integer first, Integer pageSize, Map<String, Object> filters) {
 		EntityManager em = BpmProcessRun.getEntityManager();
 		List<Query> ql = new ArrayList();
 		String sql;

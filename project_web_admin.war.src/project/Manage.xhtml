@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:v-for="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-model="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      >
+    <v-form header="#{bundle.Manage} #{bundle.Project}" action="/admin/project/api/project">
+
+        <div v-if="o.ext">
+            <v-fieldset legend="#{'Actividad a confirmar'}">
+                {{o.ext.error}}
+                <div v-bind:title="o.ext.activity.id" v-if="o.ext.activity">{{o.ext.activity.description}}</div>
+            </v-fieldset>
+            <div v-if="o.ext.activity#{bundle.AND}o.ext.activity.ext#{bundle.AND}o.ext.activity.ext.length" class="v-form" >
+                <template v-for="item in o.ext.activity.ext">
+                    <label>{{item.label}}:</label>
+                    <v-uploader v-if="item.type=='F'" v-model="o.upload"/>
+                    <v-radio-group required="true" v-bind:name="item.name" v-if="item.type=='R'" v-model="item.value">
+                        <v-radio v-for="option in item.description.split(',')" v-bind:label="option" v-bind:value="option" />
+                    </v-radio-group>
+                    <v-calendar v-if="item.type=='D'" required="required" v-model="item.value"/>
+                    <input v-if="item.type=='T'" required="required" type="text" v-model="item.value"/>
+                    <input v-if="item.type=='N'" required="required" type="number" v-model="item.value"/>
+                    <v-textarea v-if="item.type=='TA'" required="required" v-model="item.value"/>
+                    <component v-if="item.type=='C'" v-bind:is="componentType(item)" v-bind:proyect="o" v-bind:title="JSON.stringify(item)" v-model="item.value"></component>
+                </template> 
+                 
+            </div>
+            <div class="v-form" v-if="o.ext.run">
+                <label>Comentarios:</label>
+                <v-textarea v-model="o.ext.run.comments"/>
+            </div>
+            
+                   
+        </div>
+
+        <center>
+            
+            <v-button icon="fa-save" v-bind:disabled="!o.ext.activity" v-on:click.prevent="save" value="#{bundle.Save}"/>
+            <v-button icon="fa-ban" v-on:click.prevent="close" value="#{bundle.Cancel}"/>
+        </center>
+    </v-form>
+    <script>
+        _.ui({
+            data: {o: {ext: {infrastructures: []}}},
+            props:['id'],
+            mounted() {
+                var me = this;
+                axios.get('/admin/project/api/project/' + (id ? id : 'prepare')).then(function (r) {
+                    me.o = r.data;
+                });
+            },
+            methods: {
+                process(o) {
+                    delete o.endDate;
+                    delete o.executedEndDate;
+                    return o;
+                },
+                componentType(o) {
+                    var l = o.description.split('\\n');
+                    var m = this;
+                    for (var i = 0; l.length > i; i++) {
+                        var f = l[i].split('=');
+                        if ('component' == f[0]) {
+                            console.log(_.contextPath);
+                            if (!_.text)
+                                _.loadScript('#{request.contextPath}/components/' + f[1] + '.js', function () {
+                                    m.$forceUpdate();
+                                    _.text = true;
+                                });
+                            return f[1];
+                        }
+                    }
+                    return 'v-textarea';
+                }
+            }
+        });
+    </script>
+</html>

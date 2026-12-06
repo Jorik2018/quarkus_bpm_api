@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:v-for="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-on="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-bind="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:v-slot="http://xmlns.jcp.org/jsf/passthrough"
+      >
+    <v-form id="ProjectList" header="#{NODE_TITLE}" action="/admin/project">
+        <c:set value="#{systemController.access('PROJECT_INVERSION_ADMIN')}" var="CAN_ADMIN"/>
+        <v-table 
+            v-bind:selectable="true"
+            v-bind:scrollable="true"
+            src="/admin/project/api/project" 
+            rowkey="id"
+            row-style-class="row.physicalAdvance>=100?'blue':(row.physicalAdvance>row.scheduledAdvance?'green':(!row.scheduledAdvance||0>=row.scheduledAdvance?'':'red'))"
+            v-bind:pagination="50">
+            <template v-slot:header="">
+                <v-button icon="fa-plus" v-on:click.prevent="manage(1)" class="on" value="#{bundle.Create}"/>
+                <v-button v-if="#{CAN_ADMIN}" icon="fa-pen" v-on:click.prevent="edit" v-bind:disabled="rowSelectedCount==0" value="#{bundle.Edit}"/>
+                <v-uploader v-if="#{CAN_ADMIN}" v-on:input="upload" value="#{bundle.Import}"/>
+                <v-button icon="fa-tasks" v-on:click.prevent="manage(0)" v-bind:disabled="rowSelectedCount==0" value="#{bundle.Manage}"/>
+                <v-button icon="fa-chart-line" v-if="CAN_SUPERVISE||CAN_ADMIN" v-on:click.prevent="progress" v-bind:disabled="rowSelectedCount==0" value="#{bundle.Supervise}"/>
+                <v-button icon="fa-search" v-on:click.prevent="view" v-bind:disabled="rowSelectedCount==0" value="#{bundle.View}"/>
+                <v-button icon="fa-sync" v-on:click.prevent="refresh" title="#{bundle.Refresh}"/>
+            </template>
+            <template v-slot="{row,index}">
+                <td class="center" label="#" width="28" >
+                    {{pad(index+1,3)}}
+                </td>
+                <td width="100" label="#{'ESTADO PROCESO'}" >
+                    <v-filter>
+                        <input v-model="filters.estadoProceso"/>
+                    </v-filter>
+                    {{row.estadoProceso}}
+                </td>
+                <td width="300" v-bind:title="row.id" label="#{bundle.Description}">
+                    <v-filter>
+                        <input v-model="filters.description"/>
+                    </v-filter>
+                    <a v-on:click="go" v-bind:href="'/admin/project/project/'+row.id">{{row.description}}</a>
+                </td>
+                 <td width="300" v-bind:title="row.id" label="Observaciones">
+                    <v-filter>
+                        <input v-model="filters.comment"/>
+                    </v-filter>
+                    {{row.comment}}
+                </td>
+                <td width="100" v-bind:title="row.id" label="Tipo Cuaderno">
+                    <v-filter>
+                        <input v-model="filters.notebookType"/>
+                    </v-filter>
+                    {{row.notebookType}}
+                </td>
+                <td width="200" v-bind:title="row.activityId" label="#{bundle.Activity}">
+                    <v-filter>
+                        <input v-model="filters.activity"/>
+                    </v-filter>
+                    {{row.ext.activity}}
+                    <template v-if="row.ext.dispatch">
+                        , DESDE EL {{row.ext.dispatch.insertDate|date}} 
+                    </template>
+
+                </td>
+                <td width="200" label="#{bundle.Dependency}">
+                    <v-filter>
+                        <input v-model="filters.dependency"/>
+                    </v-filter>
+                    {{row.ext.dependency}}
+                </td>
+                <td width="80" label="#{bundle.CUI}" class="center" >
+                    <v-filter>
+                        <input maxlength="8" class="numeric center" style="text-align: center" v-model="filters.cui"/>
+                    </v-filter>
+                    <a target="_new" v-bind:href="'https://ofi5.mef.gob.pe/invierte/formato/verProyectoCU/'+row.cui">{{row.cui}}</a>
+                </td>
+                <td width="80" label="#{bundle.INFOBRAS}" class="center" >
+                    <v-filter>
+                        <input maxlength="8" class="center numeric" v-model="filters.infobras"/>
+                    </v-filter>
+                    <a target="_new" v-bind:href="'https://apps.contraloria.gob.pe/ciudadano/wfm_obras_mostrar_1.aspx?ID='+row.infobrasCode">{{row.infobras}}</a>
+                </td>
+                <td width="80" label="#{bundle.SNIP}" class="center" >
+                    <v-filter>
+                        <input maxlength="8" class="center numeric" v-model="filters.snip"/>
+                    </v-filter>
+                    <a target="_new" v-bind:href="'http://ofi4.mef.gob.pe/bp/ConsultarPIP/frmConsultarPIP.asp?accion=consultar&amp;txtCodigo='+row.snip">{{row.snip}}</a>
+
+                </td>
+                <td width="100" label="#{'Infrastructures'}" class="center">
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.infrastructures"/>
+                    </v-filter>
+                    {{row.ext['infrastructures']}}
+                </td>
+                <td width="200" label="#{bundle.Province}" >
+                    <v-filter>
+                        <input v-model="filters.province"/>
+                    </v-filter>
+                    {{row.province}}
+                </td>
+                <td width="200" label="#{'Rubro Financiamiento'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.rubroFinanciamiento"/>
+                    </v-filter>
+                    {{row.rubroFinanciamiento}}
+                </td>
+                <td width="200" label="#{'Cadena Funcional'}" >
+                    <v-filter>
+                        <input v-model="filters.cadenaFuncional"/>
+                    </v-filter>
+                    {{row.cadenaFuncional}}
+                </td>
+                <td width="200" label="#{'Unidad Ejecutora'}" >
+                    <v-filter>
+                        <input v-model="filters.unidadEjecutora"/>
+                    </v-filter>
+                    {{row.unidadEjecutora}}
+                </td>
+                <td width="200" label="#{'Unidad Formuladora'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.unidadFormuladora"/>
+                    </v-filter>
+                    {{row.unidadFormuladora}}
+                </td>
+                <td width="300" label="#{'Contratista'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.contratista"/>
+                    </v-filter>
+                    {{row.contratista}}
+                </td>
+                <td width="100" label="#{'RUC'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.ruc"/>
+                    </v-filter>
+                    {{row.ruc}}
+                </td>
+                <td width="200" label="#{'Tipo Proceso'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.tipoProceso"/>
+                    </v-filter>
+                    {{row.tipoProceso}}
+                </td>
+
+                <td width="300" label="#{'Contratos'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.contract"/>
+                    </v-filter>
+                    {{row.contract}}
+                </td>
+                <td width="80" class="center" label="#{'Plazo Ejecución Cuadro'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.limitDate"/>
+                    </v-filter>
+                    {{row.limitDate}}
+                </td>
+                <td width="100" label="#{'Plazo Ejecución'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.plazoEjecucion"/>
+                    </v-filter>
+                    {{row.plazoEjecucion}}
+                </td>
+                <td width="80" class="center" label="#{'Fecha Inicio'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.startDate"/>
+                    </v-filter>
+                    {{row.startDate|date}}
+                </td>
+                <td width="80" class="center" label="#{'Fecha Final'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.endDate"/>
+                    </v-filter>
+                    {{row.endDate|date}}
+                </td>
+                <td width="100" label="PIA" class="right">
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.pia"/>
+                    </v-filter>
+                    {{row.pia|number}}
+                </td>
+                <td width="100" label="PIM" class="right">
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.pim"/>
+                    </v-filter>
+                    {{row.pim|number}}
+                </td>
+                <td width="100" label="#{'Estado Inversión'}" >
+                    <v-filter>
+                        <input v-model="filters.estadoInversion"/>
+                    </v-filter>
+                    {{row.estadoInversion}}
+                </td>
+                <td width="400" label="#{'Situación Inversión'}" >
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.investmentSituation"/>
+                    </v-filter>
+                    {{row.investmentSituation}}
+                </td>
+                <td width="80" label="Avance Físico (%)" class="right">
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.physicalAdvance"/>
+                    </v-filter>
+                    {{row.physicalAdvance|number}}
+                    <div class="center">({{row.physicalAdvanceDate|date}})</div>
+                </td>
+                <td width="80" label="Avance Programado (%)" class="right">
+                    <v-filter>
+                        <input disabled="disabled" v-model="filters.scheduledAdvance"/>
+                    </v-filter>
+                    {{row.scheduledAdvance|number}}
+                </td>
+                <td width="100" label="DIFERENCIA (% AV. FISICO - % AV. PROGRAMADO)" class="right" >
+                    <v-filter>
+                        <v-select v-model="filters.diff">
+                            <option value="0">TODOS</option>
+                            <option value="1">AVANZADOS</option>
+                            <option value="-1">ATRASADOS</option>
+                            <option value="2">COMPLETADOS</option>
+                            <option value="-2">SIN INICIAR</option>
+                        </v-select>
+                    </v-filter>
+                    {{row.physicalAdvance-row.scheduledAdvance|number}}
+                </td>
+
+
+                <td width="100" label="Infobras PIM" class="right">{{row.infobrasPim|number}}</td>
+                <td width="100" label="COSTO TOTAL ACTUALIZADO" class="right">{{row.updatedCost|number}}</td>
+                <td width="100" label="DEVENGADO ACUMULADO" class="right">{{row.devengadoAcumulado|number}}</td>
+                <td width="100" label="SALDO POR DEVENGAR" class="right">
+                    <template v-if="!row.updatedCost">
+                        {{(row.devengadoAcumulado)|number}}
+                    </template>
+                    <template v-if="row.updatedCost" >
+                        <div>
+                            ({{(100.0*(row.updatedCost-row.devengadoAcumulado)/row.updatedCost)|number}}%)
+                        </div>
+                        {{(row.updatedCost-row.devengadoAcumulado)|number}}
+                        <div v-if="row.devengadoAcumulado>row.updatedCost">DEVENGADO ACUM. > COSTO TOTAL ACTUALIZADO</div>
+                    </template>
+                </td>
+                <td width="100" label="Devengado" class="right">{{row.devengadoAcumulado|number}}</td>
+                <td width="80" label="ENE" class="right">{{row.m01|number}}</td>
+                <td width="80" label="FEB" class="right">{{row.m02|number}}</td>
+                <td width="80" label="MAR" class="right">{{row.m03|number}}</td>
+                <td width="80" label="ABR" class="right">{{row.m04|number}}</td>
+                <td width="80" label="MAY" class="right">{{row.m05|number}}</td>
+                <td width="80" label="JUN" class="right">{{row.m06|number}}</td>
+                <td width="80" label="JUL" class="right">{{row.m07|number}}</td>
+                <td width="80" label="AGO" class="right">{{row.m08|number}}</td>
+                <td width="80" label="SEP" class="right">{{row.m09|number}}</td>
+                <td width="80" label="OCT" class="right">{{row.m10|number}}</td>
+                <td width="80" label="NOV" class="right">{{row.m11|number}}</td>
+                <td width="80" label="DIC" class="right">{{row.m12|number}}</td>
+                <td width="100" label="Total" class="right">{{row.total|number}}</td>
+            </template>
+        </v-table>
+    </v-form>
+    <script>
+        //--var axios=window.axios;
+        _.ui({
+            //--extends:window._.extends,
+            methods: {
+                traeListaInversionesCODIGO(e) {
+                    /*
+                     const instance = axios.create({
+                     // baseURL: 'https://some-domain.com/api/',
+                     headers: {
+                     "Access-Control-Allow-Origin": "*",
+                     "Access-Control-Allow-Methods": "GET, POST, PATCH, PUT, DELETE, OPTIONS",
+                     "Access-Control-Allow-Headers": "Origin, Content-Type, X-Auth-Token"
+                     }
+                     });
+                     
+                     instance.post("https://ofi5.mef.gob.pe/ssi/wsSosem.asmx/ListarInfoSnip",{"flagSnip":false,"codigo":"2031612"}).then(function (r) {
+                     var o = JSON.parse(JSON.stringify(r.data));
+                     console.log(o);
+                     });
+                     */
+
+                    axios.get("https://ofi5.mef.gob.pe/inviertews/Dashboard/traeListaInversionesCODIGO/" + e.cui).then(function (r) {
+                        var o = JSON.parse(JSON.stringify(r.data));
+                        axios.post('/admin/project/api/project/traeListaInversiones', o).then(function (e) {
+                            console.log(e)
+                        });
+                    });
+                },
+                upload(o) {
+                    axios.post('/admin/project/api/project/import/' + o.tempFile).then(function (e) {
+                        console.log(e)
+                    });
+                },
+                download() {
+                    window.open("/admin/project/api/project/export");
+                },
+                view: function () {
+                    var me = this;
+                    var f = me.$children[0];
+                    var action = f.action;
+                    if (!action)
+                        action = window.location.pathname;
+                    var t = me.$children[0].$children[0];
+                    if (window.app.$router)
+                        window.app.$router.push('/admin/project/project/' + t.data[t.selected[0]][t.$attrs.rowkey]);
+                    else
+                        axios.get((action + '/project/' + t.data[t.selected[0]][t.$attrs.rowkey] + '?modal').replace(/([^:]\/)\/+/g, "$1")).then(me.open).catch(me.error);
+                },
+                manage: function (nuevo) {
+                    var me = this;
+                    var f = me.$children[0];
+                    var action = f.action;
+                    if (!action)
+                        action = window.location.pathname;
+                    var t = me.$children[0].$children[0];
+                    axios.get((action + '/project/' + (nuevo ? 0 : t.data[t.selected[0]][t.$attrs.rowkey]) + '/manage?modal').replace(/([^:]\/)\/+/g, "$1")).then(me.open).catch(me.error);
+                },
+                progress: function () {
+                    var me = this;
+                    var f = me.$children[0];
+                    var action = f.action;
+                    if (!action)
+                        action = window.location.pathname;
+                    var t = me.$children[0].$children[0];
+                    axios.get((action + '/project/' + (t.data[t.selected[0]][t.$attrs.rowkey]) + '/progress?modal').replace(/([^:]\/)\/+/g, "$1"))
+                            .then(me.open)
+                            .catch(me.error);
+                }
+            }
+
+        });
+    </script>
+</html>

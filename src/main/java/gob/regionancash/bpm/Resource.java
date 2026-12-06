@@ -24,9 +24,12 @@ import jakarta.ws.rs.core.StreamingOutput;
 
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.isobit.app.service.UserService;
+import org.isobit.app.service.UserService;
 import org.isobit.util.XUtil;
 
+import gob.regionancash.bpm.service.BpmProcessRunService;
 import gob.regionancash.bpm.model.BpmProcessRun;
+
 
 @Path("")
 @Produces(MediaType.APPLICATION_JSON)
@@ -34,7 +37,7 @@ import gob.regionancash.bpm.model.BpmProcessRun;
 public class Resource {
 	
 	@Inject
-	Service service;
+	BpmProcessRunService service;
 	
     @Inject
     JsonWebToken jwt; 
@@ -102,8 +105,8 @@ public class Resource {
     @GET
     @Path("relation/{from}/{to}")
     public Object getRelation(@PathParam("from") Integer from, @PathParam("to") Integer to){
-        HashMap m = new HashMap();
-        m.put("data", service.loadRelation(from, to, null, m));
+        Map<String, Object> m = new HashMap<>();
+        m.put("data", service.loadRelation(from, to, m));
         return m;
     }
 	
