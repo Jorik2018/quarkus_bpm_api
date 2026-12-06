@@ -16,6 +16,7 @@ import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 
 import gob.regionancash.bpm.service.BpmProcessRunService;
+import gob.regionancash.bpm.model.BpmProcessRun;
 import gob.regionancash.bpm.model.BpmActivity;
 import gob.regionancash.bpm.model.BpmRelation;
 
