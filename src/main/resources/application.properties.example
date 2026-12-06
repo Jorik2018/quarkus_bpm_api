@@ -12,8 +12,7 @@ quarkus.datasource.password =
 quarkus.datasource.jdbc.url = 
 mp.jwt.verify.publickey.location=E://projects/java/publicKey.pem
 
-quarkus.http.body.uploads-directory=C:\\Users\\pc\\AppData\\Local\\Temp
-#C://Windows/TEMP
+quarkus.http.body.uploads-directory=C://Windows/TEMP
 
 isobit.upload-dir = E://wildfly/bin/.data
 quarkus.hibernate-orm.dialect=gob.regionancash.bpm.MySQLCustomDialect
