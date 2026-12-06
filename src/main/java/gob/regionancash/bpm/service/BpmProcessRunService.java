@@ -1076,26 +1076,4 @@ public class BpmProcessRunService {
 		return entity;
 	}
 
-	public List<BpmRelation> loadRelation(Integer first, Integer pageSize, Map<String, Object> filters) {
-		EntityManager em = BpmProcessRun.getEntityManager();
-		List<Query> ql = new ArrayList();
-		String sql;
-		ql.add(em.createQuery("SELECT r,tf.name,df.name,acf,tt.name,dt.name,act "
-				+ (sql = " FROM BpmRelation r LEFT JOIN BpmActivity acf ON acf.id=r.activityFromId LEFT JOIN Dependency df ON df.id=acf.dependencyId LEFT JOIN df.type tf LEFT JOIN BpmActivity act ON act.id=r.activityToId LEFT JOIN Dependency dt ON dt.id=act.dependencyId LEFT JOIN dt.type tt ORDER BY r.activityFromId")));
-		if (pageSize > 0) {
-			ql.get(0).setFirstResult(first).setMaxResults(pageSize);
-			ql.add(em.createQuery("SELECT COUNT(r) " + sql));
-		}
-		if (pageSize > 0) {
-			filters.put("size", ql.get(1).getSingleResult());
-		}
-		return ((TypedQuery<Object[]>) ql.get(0)).getResultList().stream().map((row) -> {
-			BpmRelation o = (BpmRelation) row[0];
-			row[0] = null;
-			o.setExt(new XMap("dependencyFrom", row[1] + " " + row[2], "activityFrom", row[3], "dependencyTo",
-					row[4] + " " + row[5], "activityTo", row[6]));
-			return o;
-		}).collect(Collectors.toList());
-	}
-
 }

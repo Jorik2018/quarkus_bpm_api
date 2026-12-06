@@ -1,6 +1,8 @@
 package gob.regionancash.bpm;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.inject.Inject;
@@ -26,7 +28,7 @@ import gob.regionancash.bpm.service.BpmRelationFacade;
 public class BpmRelationFacadeREST {
 
     @Inject
-    BpmRelationFacade relationFacade;
+    BpmRelationFacade service;
 
     @POST
     public BpmRelation create(@Valid RelationRequest request) {
@@ -35,7 +37,7 @@ public class BpmRelationFacadeREST {
         }
         BpmRelation relation = request.toRelation();
         relation.setId(null);
-        return relationFacade.save(relation, request.from, request.to);
+        return service.save(relation, request.from, request.to);
     }
 
     @PUT
@@ -46,35 +48,35 @@ public class BpmRelationFacadeREST {
         }
         BpmRelation relation = request.toRelation();
         relation.setId(id);
-        return relationFacade.save(relation, request.from, request.to);
+        return service.save(relation, request.from, request.to);
     }
 
     @DELETE
     @Path("{id}")
     public Map<String, Integer> delete(@PathParam("id") Integer id) {
-        relationFacade.delete(id);
+        service.delete(id);
         return Map.of("id", id);
     }
 
     @GET
     @Path("{id}")
     public BpmRelation find(@PathParam("id") Integer id) {
-        return relationFacade.find(id);
+        return service.find(id);
     }
 
     @GET
-    public Map<String, Object> list() {
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("data", relationFacade.load(0, 0));
-        response.put("size", relationFacade.count());
-        return response;
+    @Path("{from}/{to}")
+    public Object getRelation(@PathParam("from") Integer from, @PathParam("to") Integer to){
+        Map<String, Object> m = new HashMap<>();
+        m.put("data", service.loadRelation(from, to, m));
+        return m;
     }
 
     @GET
     @Path("count")
     @Produces(MediaType.TEXT_PLAIN)
     public String count() {
-        return Long.toString(relationFacade.count());
+        return Long.toString(service.count());
     }
 
     public static class RelationRequest {

@@ -103,15 +103,6 @@ public class Resource {
     }
     
     @GET
-    @Path("relation/{from}/{to}")
-    public Object getRelation(@PathParam("from") Integer from, @PathParam("to") Integer to){
-        Map<String, Object> m = new HashMap<>();
-        m.put("data", service.loadRelation(from, to, m));
-        return m;
-    }
-	
-    
-    @GET
     @Path("run/{id}")
     @PermitAll
     public Object getRun(@PathParam("id") Integer id){
